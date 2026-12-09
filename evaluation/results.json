@@ -1,0 +1,118 @@
+{
+  "threshold": 0.8,
+  "extraction_accuracy": 1.0,
+  "match_precision": 1.0,
+  "match_recall": 1.0,
+  "additional_metrics": {
+    "lines_scored": 19,
+    "auto_accept_precision": 1.0,
+    "auto_accepted_lines": 16,
+    "auto_accept_precision_wilson_lower_95": 0.8064,
+    "review_rate": 0.1579,
+    "abstention_accuracy": 1.0,
+    "flag_recall": 1.0,
+    "method_accuracy": 1.0,
+    "customer_accuracy": 1.0,
+    "per_rfq": {
+      "rfq_01_email": {
+        "extraction_accuracy": 1.0,
+        "match_precision": 1.0,
+        "match_recall": 1.0,
+        "lines": 5,
+        "expected_lines": 5,
+        "predicted_lines": 5,
+        "customer_correct": true
+      },
+      "rfq_02_clearwater": {
+        "extraction_accuracy": 1.0,
+        "match_precision": 1.0,
+        "match_recall": 1.0,
+        "lines": 6,
+        "expected_lines": 6,
+        "predicted_lines": 6,
+        "customer_correct": true
+      },
+      "rfq_03_tricounty": {
+        "extraction_accuracy": 1.0,
+        "match_precision": 1.0,
+        "match_recall": 1.0,
+        "lines": 8,
+        "expected_lines": 8,
+        "predicted_lines": 8,
+        "customer_correct": true
+      }
+    },
+    "threshold_sweep": [
+      {
+        "threshold": 0.5,
+        "auto_accepted": 16,
+        "auto_accept_correct": 16,
+        "auto_accept_precision": 1.0,
+        "review_rate": 0.1579
+      },
+      {
+        "threshold": 0.55,
+        "auto_accepted": 16,
+        "auto_accept_correct": 16,
+        "auto_accept_precision": 1.0,
+        "review_rate": 0.1579
+      },
+      {
+        "threshold": 0.6,
+        "auto_accepted": 16,
+        "auto_accept_correct": 16,
+        "auto_accept_precision": 1.0,
+        "review_rate": 0.1579
+      },
+      {
+        "threshold": 0.65,
+        "auto_accepted": 16,
+        "auto_accept_correct": 16,
+        "auto_accept_precision": 1.0,
+        "review_rate": 0.1579
+      },
+      {
+        "threshold": 0.7,
+        "auto_accepted": 16,
+        "auto_accept_correct": 16,
+        "auto_accept_precision": 1.0,
+        "review_rate": 0.1579
+      },
+      {
+        "threshold": 0.75,
+        "auto_accepted": 16,
+        "auto_accept_correct": 16,
+        "auto_accept_precision": 1.0,
+        "review_rate": 0.1579
+      },
+      {
+        "threshold": 0.8,
+        "auto_accepted": 16,
+        "auto_accept_correct": 16,
+        "auto_accept_precision": 1.0,
+        "review_rate": 0.1579
+      },
+      {
+        "threshold": 0.85,
+        "auto_accepted": 16,
+        "auto_accept_correct": 16,
+        "auto_accept_precision": 1.0,
+        "review_rate": 0.1579
+      },
+      {
+        "threshold": 0.9,
+        "auto_accepted": 16,
+        "auto_accept_correct": 16,
+        "auto_accept_precision": 1.0,
+        "review_rate": 0.1579
+      },
+      {
+        "threshold": 0.95,
+        "auto_accepted": 9,
+        "auto_accept_correct": 9,
+        "auto_accept_precision": 1.0,
+        "review_rate": 0.5263
+      }
+    ]
+  }
+}

@@ -1,31 +1,116 @@
 # Ridgeline Quote Desk
 
-A pipeline that parses messy customer RFQs, matches each line item to a Ridgeline part number using the product catalog and competitor cross-reference, and flags uncertain matches for human review.
+A pipeline that reads messy customer RFQs (email, PDF, Excel, forwarded chains, phone emails), matches each line item to a Ridgeline part number using the product catalog and the competitor cross-reference, and flags every uncertain line for a specialist. It drafts; a person approves. It never sees or writes a price.
 
 ## Repository
 
 https://github.com/jeremybeutler/ridgeline-quotes
 
-_TODO: describe the layout once the code is in place._
-
-- `.env.example`: environment variables to copy into `.env`
-- `.chat-history/log.md`: AI usage log
+- `ridgeline/extract.py`: format router, Gemini extraction into a validated schema, grounding check
+- `ridgeline/match.py`: deterministic matching cascade and confidence (no LLM)
+- `ridgeline/pipeline.py`: units, customer, flags, review decision, writes `outputs/<rfq>.json`
+- `ridgeline/schema.py`, `catalog.py`, `config.py`: schemas, reference-data loaders, settings
+- `evaluate.py`: the only code that reads `data/answer_key/`; writes `evaluation/results.json`
+- `outputs/`: one JSON per RFQ; `evaluation/results.json`: metrics
+- `.env.example`: environment variable names; `.chat-history/log.md`: AI usage log
 
 ## How to Run
 
-_TODO: setup and run commands._
+Python 3.10+.
 
-1. Copy `.env.example` to `.env` and fill in `GEMINI_API_KEY`.
-2. Place the data pack (`products.csv`, `cross_reference.csv`, `rfqs/`, `answer_key/`) where `DATA_DIR` points.
+```bash
+pip install -r requirements.txt
+cp .env.example .env            # then set GEMINI_API_KEY (GEMINI_MODEL defaults to gemini-3.8-flash)
+python -m ridgeline.pipeline    # all RFQs in data/rfqs -> outputs/
+python -m ridgeline.pipeline --fresh   # ignore the extraction cache in .cache/
+python evaluate.py              # scores rfq_01..03 -> evaluation/results.json
+python check_submission.py
+```
 
 ## Approach
 
-_TODO: parsing, matching, and confidence/flagging strategy._
+**The model reads, code decides, and the system abstains instead of guessing.**
+
+### 1. Format router (code)
+Emails go to Gemini as text, PDFs as the PDF itself, Excel as a row-numbered text grid (`R5: NF-220418 | 3/4 brass ball valve FP | 15 | EA |`). The photo (`rfq_04`) is a **stub**: one line, flag `stub`, `needs_review: true`, reason in `note`. There is no labeled handwriting to validate vision extraction against, so it goes to a person. Unknown file types fail loudly as `unsupported_format`.
+
+### 2. Extraction (Gemini 3.8 Flash)
+One call per RFQ with a Pydantic `response_schema` (`ExtractedRFQ`). The model only transcribes: `as_written`, quantity (null when missing or vague, never estimated), raw unit, RL / competitor numbers, description, "same as above" references, outside references ("same as last order"), thread amendments, and non-item rows. The system prompt tells it to output the final state of a forwarded chain and never to price anything; two few-shot examples use invented items so the evaluation stays honest. Code then validates: schema (one retry with the error, then the RFQ is marked `parse_failed` and goes to review), and a **grounding check** that every word of `as_written` is in the source (`not_in_source` otherwise). The deliverable schema is separate, so the model never fills a part number, confidence or review field.
+
+### 3. Matching cascade (deterministic, no LLM)
+1. **Ridgeline number** written in the line: exact catalog lookup (0.98). Discontinued parts follow `replaced_by`.
+2. **Cross-reference**, not trusted blindly: a discontinued target follows its replacement and is flagged `discontinued_replaced` (APX-HF-JIC08-90: RL150432 -> RL120374); duplicate rows (NF-610338) become `xref_conflict`; notes like "close sub", "pkg qty differs", "check thickness" drop confidence to 0.75 unless the RFQ description corroborates the target (0.90); a never-verified row loses 0.05; a target whose specs disagree with the RFQ description is capped at 0.50 and flagged `xref_disagrees` (the guard for bad rows like APX-PO-7965).
+3. **Description**: every **spec token** in the request (6204, 2RS, A42, 1/2-13, 150, 10 micron, 214) must appear in the catalog description, and type words (brass vs 316 stainless, 2RS vs ZZ, cellulose vs glass fiber, disposable vs cut-resistant) must agree. That single rule separates the near-twins. Survivors are ranked with rapidfuzz; a unit hint ("boxes") prefers the product sold in that unit. No survivor means `not_carried` (chlorine test kit, forklift tires), never the nearest neighbour. Confidence is 0.60 + 0.30 x word coverage, capped at 0.92, at most 0.75 when the request has no numbers, at most 0.60 when two candidates tie (`ambiguous_match`).
+4. **Outside context** ("same grease as last order") is not matched: `needs_human_review`, with the plausible candidate in `note`.
+
+### 4. Review decision
+`needs_review = confidence < 0.80 OR any blocking flag` (substitution, conflict, not carried, missing quantity, unit conversion, ambiguity, ungrounded line, stub). `note` holds the evidence trail for the reviewer. Units map to the catalog set (boxes -> BX, PAIL -> EA); a missing unit takes the catalog unit, except when the quantity is clearly pieces of a boxed item (rfq_06: "300" bolts sold in boxes of 100), which keeps EA and flags `unit_conversion` with "3 BX?" in the note. Customers resolve from the sender's email domain, then the company name.
+
+### Stubs and trade-offs
+- **Photo RFQ** stubbed (see above).
+- **Order history** is not in the data, so "same as last order" / "the usual" is always flagged.
+- **Review screen**: the JSON draft stands in for it.
+- **Data residency**: this demo calls Gemini through an AI Studio key, which does not pin a region. Production calls the same model on Vertex AI in a US region; it is a one-line change in `extract._client()`.
 
 ## Evaluation
 
-_TODO: results against the answer key for rfq_01 to rfq_03._
+`python evaluate.py` scores `outputs/` for rfq_01 to rfq_03 against the answer key (19 lines: 17 expect a part, 2 expect null). Lines are aligned by line number.
+
+| Metric | Value | Definition |
+|---|---|---|
+| extraction_accuracy | 1.00 | quantity and unit both correct |
+| match_precision | 1.00 | correct parts / parts we proposed (a part on a null-expected line counts against us) |
+| match_recall | 1.00 | correct parts / expected parts (17) |
+| auto_accept_precision | 1.00 (16/16) | correct parts among lines with `needs_review: false`; **the business number** |
+| review_rate | 0.16 | 3 of 19 lines go to a person (grease, discontinued substitution, chlorine kit) |
+| abstention_accuracy, flag_recall, method_accuracy, customer_accuracy | 1.00 | refused to guess on both null lines; the key's flags present; cascade picked the key's method; customer right |
+
+### Threshold choice: 0.80
+The sweep in `results.json` shows 100% auto-accept precision at every threshold from 0.50 to 0.90 on this set: every line under 0.90 is already held by a blocking flag, so the keyed data cannot separate thresholds below 0.90. I set **0.80 by policy**: it auto-accepts exact numbers (0.98), clean cross-references (0.90 to 0.95) and fully specified description matches (0.90), and holds uncorroborated risky xref rows and number-free description matches (0.75), which this key does not exercise. The asymmetry drives it: a wrong bearing shipped costs a return, a re-ship and trust; a review costs about 30 seconds.
+
+### Caveats
+16/16 correct still has a 95% Wilson lower bound of 0.81. Three RFQs prove the traps are handled, not that the threshold is calibrated. rfq_05 and rfq_06 have no key; I checked them by hand (5 HP motor RL110322 x2, gaskets x40, food-grade grease RL184696; RL142504 with a unit-conversion flag, disposable gloves RL153354, NF-778812 `xref_missing`).
+
+### Growing the labeled set
+Back-label from history: pair past RFQs with the quotes specialists actually sent (the approved quote is the label), about 300 RFQs from the last 6 months, stratified by format, customer and competitor. Two specialists double-label 50 to measure agreement. Every reviewer correction in production becomes a labeled line and every failure a regression case. Split by time and keep a frozen holdout; recalibrate the threshold per match method once there are a few hundred RFQs.
 
 ## Production
 
-_TODO: what it would take to run this for a real quote desk._
+```mermaid
+flowchart LR
+    A[RFQ arrives<br/>email / PDF / Excel / photo] --> B[Format router]
+    B -->|unknown type| Q
+    B --> C[Gemini on Vertex AI, US region<br/>extract to schema]
+    C --> D{Schema valid<br/>and grounded?}
+    D -->|no, after 1 retry| Q
+    D -->|yes| E[Deterministic matcher<br/>RL number, xref, description]
+    R[(Catalog, xref,<br/>customers)] --> E
+    E --> F{confidence >= T<br/>and no blocking flag?}
+    F -->|yes| G[Draft line, pre-approved]
+    F -->|no| Q[Review queue]
+    G --> H[Specialist approves quote]
+    Q --> H
+    H --> I[ERP prices and sends quote]
+    H --> J[(Corrections log)]
+    J -->|new xref rows, synonyms,<br/>labels, threshold recalibration| E
+    J --> K[Monitoring and alerts]
+```
+
+### When extraction fails or a new format arrives
+A schema failure gets one retry with the error; then the whole RFQ goes to the review queue with the original attached, and the specialist works it the way they do today. Nothing is dropped. An unknown file type is marked `unsupported_format`. There are no layout templates to break (the RPA bot's failure mode); the grounding check catches invented lines, and a rising validation-failure rate per sender is the early warning that a format changed.
+
+### Monitoring and alerts
+- Override rate on auto-accepted lines (a reviewer changed a line we did not flag): alert above 2% in a week, the threshold is too loose.
+- Review rate: alert on a 10-point jump from the weekly baseline.
+- Parse failures above 5% of RFQs a day; model errors or 429s; p95 latency over 30 s.
+- Unmatched competitor numbers ranked by frequency: the weekly to-do list for the cross-reference owner.
+- Cost per day, and the pinned model version (rerun the eval before any model change).
+
+### Cost and latency
+One Gemini call per RFQ, about 4k input and 1.5k output tokens: roughly $0.02 per RFQ at list price, $0.05 with a long PDF or a retry. At about 400 RFQs a week that is $10 to $20 a week against roughly 75 minutes of specialist time per RFQ today. Gemini takes 3 to 15 s, matching under 100 ms; it runs when the email arrives, so the draft is ready before anyone opens it.
+
+### How corrections improve it
+Every review edit is stored as (original line, corrected line, reviewer, reason). A corrected competitor number becomes a proposed cross-reference row that a data owner approves; repeated description misses become synonyms; repeated extraction misses become few-shot examples, checked against the eval before release. Corrections join the labeled set and the threshold is recalibrated monthly per match method. The model is never fine-tuned on the fly.
+
+### With two more weeks
+Vision extraction for photos (measured on real photos before lifting forced review); customer order history so "same as last order" resolves to a suggestion; an optional LLM re-ranker that only chooses among the top catalog candidates on low-confidence lines; a cross-reference cleanup (NF-610338 duplicate, APX-PO-7965, 12 never-verified rows); unit-of-measure conversion rules.
