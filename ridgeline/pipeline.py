@@ -24,7 +24,7 @@ from .schema import ExtractedLine, OutputLine, OutputRFQ
 BLOCKING_FLAGS = {
     "needs_human_review", "discontinued_replaced", "xref_conflict", "xref_disagrees", "not_carried",
     "xref_missing", "quantity_missing", "unit_unclear", "unit_conversion", "not_in_source",
-    "parse_failed", "stub", "ambiguous_match", "unsupported_format",
+    "parse_failed", "stub", "ambiguous_match", "unsupported_format", "handwritten_source",
 }
 
 UNIT_MAP = {
@@ -68,7 +68,7 @@ def resolve_customer(sender_email: Optional[str], name_hint: Optional[str]):
 
 # ---------------------------------------------------------------- one line
 
-def build_line(n: int, ex: ExtractedLine, lines, source: str) -> OutputLine:
+def build_line(n: int, ex: ExtractedLine, lines, source: Optional[str]) -> OutputLine:
     flags, notes = [], []
     description = ex.resolved_description or ex.description
     if ex.refers_to_line and ex.resolved_description:
@@ -116,7 +116,14 @@ def build_line(n: int, ex: ExtractedLine, lines, source: str) -> OutputLine:
         flags.append("amended_in_thread")
         if ex.amendment_note:
             notes.append(ex.amendment_note)
-    if not is_grounded(ex.as_written, source):
+    if source is None:
+        # Read from a photo: no text layer to check against, and vision is not yet measured on
+        # labeled handwriting, so every line goes to a person.
+        flags.append("handwritten_source")
+        notes.append("read by Gemini from a handwritten photo; check quantity and item against the image")
+        if any(i.lower().startswith("illegible") for i in ex.issues):
+            flags.append("illegible")
+    elif not is_grounded(ex.as_written, source):
         flags.append("not_in_source")
     notes += ex.issues
 

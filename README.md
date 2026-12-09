@@ -34,7 +34,7 @@ python check_submission.py
 **The model reads, code decides, and the system abstains instead of guessing.**
 
 ### 1. Format router (code)
-Emails go to Gemini as text, PDFs as the PDF itself, Excel as a row-numbered text grid (`R5: NF-220418 | 3/4 brass ball valve FP | 15 | EA |`). The photo (`rfq_04`) is a **stub**: one line, flag `stub`, `needs_review: true`, reason in `note`. There is no labeled handwriting to validate vision extraction against, so it goes to a person. Unknown file types fail loudly as `unsupported_format`.
+Emails go to Gemini as text, PDFs as the PDF itself, Excel as a row-numbered text grid (`R5: NF-220418 | 3/4 brass ball valve FP | 15 | EA |`). Photos (`rfq_04`, a handwritten list) go to Gemini as the image itself, with the same prompt and schema plus an instruction to transcribe exactly and mark hard-to-read words as `illegible`. There is no text layer to ground against and no labeled handwriting to measure vision on, so every photo line gets the blocking flag `handwritten_source` and goes to a person, with the proposed part pre-filled. If the vision call fails (quota, outage), the RFQ falls back to a one-line `stub` with the reason in `note`. Unknown file types fail loudly as `unsupported_format`.
 
 ### 2. Extraction (Gemini 3.8 Flash)
 One call per RFQ with a Pydantic `response_schema` (`ExtractedRFQ`). The model only transcribes: `as_written`, quantity (null when missing or vague, never estimated), raw unit, RL / competitor numbers, description, "same as above" references, outside references ("same as last order"), thread amendments, and non-item rows. The system prompt tells it to output the final state of a forwarded chain and never to price anything; two few-shot examples use invented items so the evaluation stays honest. Code then validates: schema (one retry with the error, then the RFQ is marked `parse_failed` and goes to review), and a **grounding check** that every word of `as_written` is in the source (`not_in_source` otherwise). The deliverable schema is separate, so the model never fills a part number, confidence or review field.
@@ -46,10 +46,10 @@ One call per RFQ with a Pydantic `response_schema` (`ExtractedRFQ`). The model o
 4. **Outside context** ("same grease as last order") is not matched: `needs_human_review`, with the plausible candidate in `note`.
 
 ### 4. Review decision
-`needs_review = confidence < 0.80 OR any blocking flag` (substitution, conflict, not carried, missing quantity, unit conversion, ambiguity, ungrounded line, stub). `note` holds the evidence trail for the reviewer. Units map to the catalog set (boxes -> BX, PAIL -> EA); a missing unit takes the catalog unit, except when the quantity is clearly pieces of a boxed item (rfq_06: "300" bolts sold in boxes of 100), which keeps EA and flags `unit_conversion` with "3 BX?" in the note. Customers resolve from the sender's email domain, then the company name.
+`needs_review = confidence < 0.80 OR any blocking flag` (substitution, conflict, not carried, missing quantity, unit conversion, ambiguity, ungrounded line, handwritten source, stub). `note` holds the evidence trail for the reviewer. Units map to the catalog set (boxes -> BX, PAIL -> EA); a missing unit takes the catalog unit, except when the quantity is clearly pieces of a boxed item (rfq_06: "300" bolts sold in boxes of 100), which keeps EA and flags `unit_conversion` with "3 BX?" in the note. Customers resolve from the sender's email domain, then the company name.
 
 ### Stubs and trade-offs
-- **Photo RFQ** stubbed (see above).
+- **Photo RFQ** is read by Gemini vision, but every line is forced to review until vision accuracy is measured on real labeled photos. rfq_04 reads as 6205-2RS x30, A48 belts x8, #40 chain 2 boxes, 3/8 push-to-connect elbows x50, and "grease - the usual" left for a person.
 - **Order history** is not in the data, so "same as last order" / "the usual" is always flagged.
 - **Review screen**: the JSON draft stands in for it.
 - **Data residency**: this demo calls Gemini through an AI Studio key, which does not pin a region. Production calls the same model on Vertex AI in a US region; it is a one-line change in `extract._client()`.
@@ -90,7 +90,8 @@ flowchart TD
     E --> F{"Confidence at or above threshold<br/>and no blocking flag?"}
     F -->|yes| G["Draft line, pre-filled"]
     F -->|no| Q["Review queue<br/>line flagged with evidence"]
-    B -->|unknown or photo| Q
+    B -->|unknown format| Q
+    C -->|photo lines: forced review| Q
     D -->|no, after 1 retry| Q
     G --> H["Specialist reviews and approves quote"]
     Q --> H
@@ -117,4 +118,4 @@ One Gemini call per RFQ, about 4k input and 1.5k output tokens: roughly $0.02 pe
 Every review edit is stored as (original line, corrected line, reviewer, reason). A corrected competitor number becomes a proposed cross-reference row that a data owner approves; repeated description misses become synonyms; repeated extraction misses become few-shot examples, checked against the eval before release. Corrections join the labeled set and the threshold is recalibrated monthly per match method. The model is never fine-tuned on the fly.
 
 ### With two more weeks
-Vision extraction for photos (measured on real photos before lifting forced review); customer order history so "same as last order" resolves to a suggestion; an optional LLM re-ranker that only chooses among the top catalog candidates on low-confidence lines; a cross-reference cleanup (NF-610338 duplicate, APX-PO-7965, 12 never-verified rows); unit-of-measure conversion rules.
+Measure photo extraction on a labeled set of real photos, then lift forced review for photos where it earns it; customer order history so "same as last order" resolves to a suggestion; an optional LLM re-ranker that only chooses among the top catalog candidates on low-confidence lines; a cross-reference cleanup (NF-610338 duplicate, APX-PO-7965, 12 never-verified rows); unit-of-measure conversion rules.

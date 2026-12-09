@@ -46,6 +46,9 @@ _SYNONYMS = [
     (r"\bshielded\b", "zz"),
     (r"\bgal\b", "gallon"),
     (r"\bbolts?\b", "screw"),
+    (r"(\d)\s*ft\b", r"\1 ft"),                    # 10ft -> 10 ft
+    (r"\bbrgs?\b", "bearing"),
+    (r"\bpush[- ]in\b", "push-to-connect"),
     (r"\blarge\b", "l"), (r"\bmedium\b", "m"), (r"\bsmall\b", "s"),
 ]
 _TOKEN = re.compile(r"[a-z0-9]+(?:[-/.x][a-z0-9]+)*")

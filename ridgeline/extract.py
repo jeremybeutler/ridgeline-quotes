@@ -51,12 +51,20 @@ Example B (table). Row 1: "XY-100 | 2in gate valve | 5 | EA"; Row 2: " | same bu
 """
 
 
+IMAGE_INSTRUCTION = (
+    "This is a photo of a handwritten RFQ. Transcribe each requested item into as_written exactly as "
+    "written (keep abbreviations and odd spellings). If a word or number is hard to read, give your best "
+    "reading and add an issue starting with 'illegible:' naming it. Never guess a missing quantity. "
+    "Put the customer's company name in customer_name_hint if it appears anywhere on the page."
+)
+
+
 @dataclass
 class ExtractionResult:
     rfq_id: str
     data: Optional[ExtractedRFQ]
-    source_text: str
-    status: str = "ok"           # ok | stub | unsupported_format | parse_failed
+    source_text: Optional[str]          # None for images: nothing to ground against
+    status: str = "ok"           # ok | unsupported_format | parse_failed
     note: Optional[str] = None
     errors: List[str] = field(default_factory=list)
 
@@ -130,8 +138,11 @@ def _route(path: Path):
     if ext in (".xlsx", ".xlsm"):
         text = _render_xlsx(path)
         return "ok", ["Spreadsheet rendered as rows (R<row>: cell | cell | ...):\n\n" + text], text
-    if ext in (".png", ".jpg", ".jpeg"):
-        return "stub", None, ""
+    if ext in (".png", ".jpg", ".jpeg", ".webp"):
+        mime = {".png": "image/png", ".webp": "image/webp"}.get(ext, "image/jpeg")
+        part = types.Part.from_bytes(data=path.read_bytes(), mime_type=mime)
+        # No text layer to ground against: source None tells the pipeline to force review.
+        return "ok", [part, IMAGE_INSTRUCTION], None
     return "unsupported_format", None, ""
 
 
@@ -154,12 +165,6 @@ def extract(path: Path, use_cache: bool = True) -> ExtractionResult:
     """use_cache=False forces a fresh Gemini call (the cache only saves time and cost on reruns)."""
     rfq_id = path.stem
     status, parts, source = _route(path)
-    if status == "stub":
-        return ExtractionResult(rfq_id, None, source, status="stub",
-                                note="Photo of a handwritten list: not extracted in this release. "
-                                     "No labeled handwriting to validate vision extraction against, "
-                                     "so a specialist keys it in. Production: same Gemini call with the image, "
-                                     "every line forced to review until measured.")
     if status != "ok":
         return ExtractionResult(rfq_id, None, source, status=status,
                                 note=f"Unsupported file type {path.suffix}: routed to a specialist.")
@@ -178,5 +183,13 @@ def extract(path: Path, use_cache: bool = True) -> ExtractionResult:
             return ExtractionResult(rfq_id, data, source)
         except (ValidationError, json.JSONDecodeError, ValueError) as e:
             errors.append(str(e)[:500])
+        except Exception as e:  # API down, quota, network: never crash the batch, hand it to a person
+            reason = f"{type(e).__name__}: {str(e)[:120]}"
+            if source is None:  # a photo we could not read: the RFQ falls back to the documented stub
+                return ExtractionResult(rfq_id, None, source, status="stub", errors=[reason],
+                                        note="Handwritten photo: Gemini vision call failed (" + reason.split(".")[0]
+                                             + "), so a specialist keys it in. Rerun the pipeline to read it.")
+            return ExtractionResult(rfq_id, None, source, status="parse_failed", errors=[reason],
+                                    note=f"Extraction call failed ({reason.split('.')[0]}); whole RFQ goes to review.")
     return ExtractionResult(rfq_id, None, source, status="parse_failed", errors=errors,
                             note="Extraction failed schema validation twice; whole RFQ goes to review.")

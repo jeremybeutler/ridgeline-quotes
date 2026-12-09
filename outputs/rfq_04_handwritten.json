@@ -1,22 +1,84 @@
 {
   "rfq_id": "rfq_04_handwritten",
-  "customer_id": null,
-  "customer_name": null,
+  "customer_id": "C1004",
+  "customer_name": "Kowalski Machine Works",
   "lines": [
     {
       "line": 1,
-      "as_written": "[rfq_04_handwritten: not extracted]",
+      "as_written": "6205 2RS brgs x 30",
+      "quantity": 30.0,
+      "unit": "EA",
+      "ridgeline_part_number": "RL104165",
+      "match_method": "description",
+      "confidence": 0.9,
+      "needs_review": true,
+      "flags": [
+        "handwritten_source"
+      ],
+      "note": "description '6205 2RS brgs' -> RL104165 (Deep groove ball bearing 6205-2RS, rubber sealed both sides); specs ['2rs', '6205'] all agree, coverage 1.00; read by Gemini from a handwritten photo; check quantity and item against the image"
+    },
+    {
+      "line": 2,
+      "as_written": "A48 belts x 8",
+      "quantity": 8.0,
+      "unit": "EA",
+      "ridgeline_part_number": "RL134671",
+      "match_method": "description",
+      "confidence": 0.9,
+      "needs_review": true,
+      "flags": [
+        "handwritten_source"
+      ],
+      "note": "description 'A48 belts' -> RL134671 (Classic V-belt A48 (4L50), 1/2 in top width); specs ['a48'] all agree, coverage 1.00; read by Gemini from a handwritten photo; check quantity and item against the image"
+    },
+    {
+      "line": 3,
+      "as_written": "#40 chain 10ft x 2 bx",
+      "quantity": 2.0,
+      "unit": "BX",
+      "ridgeline_part_number": "RL159429",
+      "match_method": "description",
+      "confidence": 0.9,
+      "needs_review": true,
+      "flags": [
+        "handwritten_source"
+      ],
+      "note": "description '#40 chain 10ft' -> RL159429 (ANSI #40 roller chain, riveted, 10 ft box); specs ['10', '40'] all agree, coverage 1.00; read by Gemini from a handwritten photo; check quantity and item against the image"
+    },
+    {
+      "line": 4,
+      "as_written": "3/8 push-in elbows x 50",
+      "quantity": 50.0,
+      "unit": "EA",
+      "ridgeline_part_number": "RL177128",
+      "match_method": "description",
+      "confidence": 0.9,
+      "needs_review": true,
+      "flags": [
+        "handwritten_source"
+      ],
+      "note": "description '3/8 push-in elbows' -> RL177128 (Push-to-connect fitting, 3/8 in tube OD x 3/8 in NPT male, 90 deg elbow); specs ['3/8'] all agree, coverage 1.00; read by Gemini from a handwritten photo; check quantity and item against the image"
+    },
+    {
+      "line": 5,
+      "as_written": "grease - the usual",
       "quantity": null,
       "unit": null,
       "ridgeline_part_number": null,
       "match_method": null,
-      "confidence": null,
+      "confidence": 0.0,
       "needs_review": true,
       "flags": [
-        "stub"
+        "needs_human_review",
+        "quantity_missing",
+        "handwritten_source"
       ],
-      "note": "Photo of a handwritten list: not extracted in this release. No labeled handwriting to validate vision extraction against, so a specialist keys it in. Production: same Gemini call with the image, every line forced to review until measured."
+      "note": "refers to context outside this RFQ (e.g. a previous order); not guessed; plausible candidate RL188259; confirm against order history; read by Gemini from a handwritten photo; check quantity and item against the image; Quantity missing"
     }
   ],
-  "non_item_rows": []
+  "non_item_rows": [
+    "Ridgeline - pls quote",
+    "Kowalski Machine - Ed",
+    "thx! need by Thurs"
+  ]
 }
