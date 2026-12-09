@@ -29,3 +29,9 @@
 - user_prompt: "The recording is live! Go ahead and get going on it."
 - assistant_response_summary: "Confirmed the build had already been completed and pushed for this request: pipeline, outputs, evaluation and README done, check_submission.py 0 FAIL 0 WARN. No new code."
 - files_affected: ".chat-history/log.md"
+
+---
+- timestamp: "2026-12-09T23:20:00Z"
+- user_prompt: "Please proceed to creating a diagram of this workflow as required."
+- assistant_response_summary: "Validated the README Production Mermaid diagram renders (mermaid.ink, no syntax errors), then rewrote it top-down for readability: router -> Gemini extraction -> schema/grounding check -> deterministic matcher (fed by catalog/xref/customers) -> confidence and blocking-flag gate -> pre-filled draft or review queue -> specialist approval -> ERP pricing; corrections log feeds matcher improvements and monitoring; unknown formats, photos and parse failures route to review. Added a one-line lead-in stating only the specialist sends quotes and only the ERP prices."
+- files_affected: "README.md, .chat-history/log.md"

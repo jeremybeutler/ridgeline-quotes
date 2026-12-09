@@ -76,24 +76,26 @@ Back-label from history: pair past RFQs with the quotes specialists actually sen
 
 ## Production
 
+Only the specialist approval step can send a quote, and only the ERP supplies prices. Corrections flow back into matching and the threshold, not into the model.
+
 ```mermaid
-flowchart LR
-    A[RFQ arrives<br/>email / PDF / Excel / photo] --> B[Format router]
-    B -->|unknown type| Q
-    B --> C[Gemini on Vertex AI, US region<br/>extract to schema]
-    C --> D{Schema valid<br/>and grounded?}
+flowchart TD
+    A["RFQ arrives<br/>email, PDF, Excel, photo"] --> B["Format router"]
+    B --> C["Gemini on Vertex AI, US region<br/>extract line items to schema"]
+    C --> D{"Schema valid<br/>and grounded?"}
+    D -->|yes| E["Deterministic matcher<br/>RL number, then xref, then description"]
+    R[("Catalog, cross-reference,<br/>customers")] --> E
+    E --> F{"Confidence at or above threshold<br/>and no blocking flag?"}
+    F -->|yes| G["Draft line, pre-filled"]
+    F -->|no| Q["Review queue<br/>line flagged with evidence"]
+    B -->|unknown or photo| Q
     D -->|no, after 1 retry| Q
-    D -->|yes| E[Deterministic matcher<br/>RL number, xref, description]
-    R[(Catalog, xref,<br/>customers)] --> E
-    E --> F{confidence >= T<br/>and no blocking flag?}
-    F -->|yes| G[Draft line, pre-approved]
-    F -->|no| Q[Review queue]
-    G --> H[Specialist approves quote]
+    G --> H["Specialist reviews and approves quote"]
     Q --> H
-    H --> I[ERP prices and sends quote]
-    H --> J[(Corrections log)]
-    J -->|new xref rows, synonyms,<br/>labels, threshold recalibration| E
-    J --> K[Monitoring and alerts]
+    H --> I["ERP adds prices and sends quote"]
+    H --> J[("Corrections log")]
+    J -->|"new xref rows, synonyms,<br/>labels, threshold recalibration"| E
+    J --> K["Monitoring and alerts<br/>override rate, review rate, failures, cost"]
 ```
 
 ### When extraction fails or a new format arrives
