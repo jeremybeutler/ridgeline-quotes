@@ -1,0 +1,77 @@
+{
+  "rfq_id": "rfq_01_email",
+  "customer_id": "C1003",
+  "customer_name": "Mesa Fabrication",
+  "lines": [
+    {
+      "line": 1,
+      "as_written": "20 ea 6204-2RS bearings",
+      "quantity": 20.0,
+      "unit": "EA",
+      "ridgeline_part_number": "RL171482",
+      "match_method": "description",
+      "confidence": 0.9,
+      "needs_review": false,
+      "flags": [],
+      "note": "description '6204-2RS bearings' -> RL171482 (Deep groove ball bearing 6204-2RS, rubber sealed both sides); specs ['6204-2rs'] all agree, coverage 1.00"
+    },
+    {
+      "line": 2,
+      "as_written": "10 A42 v-belts",
+      "quantity": 10.0,
+      "unit": "EA",
+      "ridgeline_part_number": "RL112676",
+      "match_method": "description",
+      "confidence": 0.9,
+      "needs_review": false,
+      "flags": [],
+      "note": "description 'A42 v-belts' -> RL112676 (Classic V-belt A42 (4L44), 1/2 in top width); specs ['a42'] all agree, coverage 1.00"
+    },
+    {
+      "line": 3,
+      "as_written": "RL159429 x 3",
+      "quantity": 3.0,
+      "unit": "BX",
+      "ridgeline_part_number": "RL159429",
+      "match_method": "ridgeline_part_number",
+      "confidence": 0.98,
+      "needs_review": false,
+      "flags": [],
+      "note": "Ridgeline PN RL159429 in catalog"
+    },
+    {
+      "line": 4,
+      "as_written": "1/2-13 x 2\" grade 8 hex bolts, 2 boxes",
+      "quantity": 2.0,
+      "unit": "BX",
+      "ridgeline_part_number": "RL165435",
+      "match_method": "description",
+      "confidence": 0.9,
+      "needs_review": false,
+      "flags": [],
+      "note": "description '1/2-13 x 2\" grade 8 hex bolts' -> RL165435 (Hex cap screw 1/2-13 x 2 in, grade 8, yellow zinc, box of 100); specs ['1/2-13', '2', '8'] all agree, coverage 1.00"
+    },
+    {
+      "line": 5,
+      "as_written": "Same grease cartridges as last order, 2 cases",
+      "quantity": 2.0,
+      "unit": "CS",
+      "ridgeline_part_number": null,
+      "match_method": null,
+      "confidence": 0.0,
+      "needs_review": true,
+      "flags": [
+        "needs_human_review"
+      ],
+      "note": "refers to context outside this RFQ (e.g. a previous order); not guessed; plausible candidate RL188259; confirm against order history"
+    }
+  ],
+  "non_item_rows": [
+    "Hi team,",
+    "Can you quote the following for our Tempe shop? Need it by Friday if possible.",
+    "Thanks,",
+    "Luis Ortega",
+    "Purchasing, Mesa Fabrication",
+    "(480) 555-0142"
+  ]
+}

@@ -26,3 +26,6 @@ Thumbs.db
 # Produced by check_submission.py
 ridgeline-quote-desk.zip
 check_report.json
+
+# Gemini extraction cache (rebuildable)
+.cache/

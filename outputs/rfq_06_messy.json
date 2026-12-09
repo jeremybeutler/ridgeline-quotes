@@ -1,0 +1,93 @@
+{
+  "rfq_id": "rfq_06_messy",
+  "customer_id": "C1008",
+  "customer_name": "Granite Peak Mining",
+  "lines": [
+    {
+      "line": 1,
+      "as_written": "bolts 3/8 x 1 1/2 gr5 - 300 (we usually get boxes)",
+      "quantity": 300.0,
+      "unit": "EA",
+      "ridgeline_part_number": "RL142504",
+      "match_method": "description",
+      "confidence": 0.9,
+      "needs_review": true,
+      "flags": [
+        "unit_conversion"
+      ],
+      "note": "description 'bolts 3/8 x 1 1/2 gr5' -> RL142504 (Hex cap screw 3/8-16 x 1-1/2 in, grade 5, zinc plated, box of 100); specs ['1-1/2', '3/8', '5'] all agree, coverage 1.00; 300 pieces requested; catalog sells BX (box of 100): 3 BX? A person confirms the conversion; Customer noted '(we usually get boxes)'; unit packaging not explicitly defined."
+    },
+    {
+      "line": 2,
+      "as_written": "nitrile gloves L - a few boxes",
+      "quantity": null,
+      "unit": "BX",
+      "ridgeline_part_number": "RL153354",
+      "match_method": "description",
+      "confidence": 0.75,
+      "needs_review": true,
+      "flags": [
+        "quantity_missing"
+      ],
+      "note": "description 'nitrile gloves L' -> RL153354 (Disposable nitrile gloves, 5 mil, powder-free, size L, box of 100); specs none all agree, coverage 1.00; Vague quantity: 'a few'"
+    },
+    {
+      "line": 3,
+      "as_written": "NF-778812 x 4 (whatever you have thats equivalent)",
+      "quantity": 4.0,
+      "unit": null,
+      "ridgeline_part_number": null,
+      "match_method": null,
+      "confidence": 0.0,
+      "needs_review": true,
+      "flags": [
+        "xref_missing"
+      ],
+      "note": "customer accepts an equivalent; NF-778812 not in cross-reference and no description to match on"
+    },
+    {
+      "line": 4,
+      "as_written": "6205 bearings sealed qty 24",
+      "quantity": 24.0,
+      "unit": "EA",
+      "ridgeline_part_number": "RL104165",
+      "match_method": "description",
+      "confidence": 0.9,
+      "needs_review": false,
+      "flags": [],
+      "note": "description '6205 bearings sealed' -> RL104165 (Deep groove ball bearing 6205-2RS, rubber sealed both sides); specs ['2rs', '6205'] all agree, coverage 1.00"
+    },
+    {
+      "line": 5,
+      "as_written": "forklift tires 18x7-8 x4",
+      "quantity": 4.0,
+      "unit": null,
+      "ridgeline_part_number": null,
+      "match_method": null,
+      "confidence": 0.0,
+      "needs_review": true,
+      "flags": [
+        "not_carried"
+      ],
+      "note": "no catalog item agrees with every spec in 'forklift tires 18x7-8'"
+    },
+    {
+      "line": 6,
+      "as_written": "o-rings 214 buna",
+      "quantity": null,
+      "unit": "PK",
+      "ridgeline_part_number": "RL165909",
+      "match_method": "description",
+      "confidence": 0.9,
+      "needs_review": true,
+      "flags": [
+        "quantity_missing"
+      ],
+      "note": "description 'o-rings 214 buna' -> RL165909 (O-ring AS568-214, Buna-N 70A, pack of 25); specs ['214'] all agree, coverage 1.00; Quantity missing"
+    }
+  ],
+  "non_item_rows": [
+    "need asap for the crusher rebuild:",
+    "sent from my phone"
+  ]
+}

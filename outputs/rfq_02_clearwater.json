@@ -1,0 +1,89 @@
+{
+  "rfq_id": "rfq_02_clearwater",
+  "customer_id": "C1007",
+  "customer_name": "Clearwater Bottling Co.",
+  "lines": [
+    {
+      "line": 1,
+      "as_written": "APX-BB-6206ZZ Ball bearing 6206 ZZ shielded",
+      "quantity": 12.0,
+      "unit": "EA",
+      "ridgeline_part_number": "RL178907",
+      "match_method": "cross_reference",
+      "confidence": 0.95,
+      "needs_review": false,
+      "flags": [],
+      "note": "xref Apex Industrial APX-BB-6206ZZ -> RL178907"
+    },
+    {
+      "line": 2,
+      "as_written": "APX-VB-B55 V-belt B55",
+      "quantity": 4.0,
+      "unit": "EA",
+      "ridgeline_part_number": "RL125203",
+      "match_method": "cross_reference",
+      "confidence": 0.9,
+      "needs_review": false,
+      "flags": [],
+      "note": "xref Apex Industrial APX-VB-B55 -> RL125203; xref row never verified"
+    },
+    {
+      "line": 3,
+      "as_written": "APX-HF-JIC08-90 JIC -08 x 1/2 NPT 90 elbow",
+      "quantity": 25.0,
+      "unit": "EA",
+      "ridgeline_part_number": "RL120374",
+      "match_method": "cross_reference",
+      "confidence": 0.85,
+      "needs_review": true,
+      "flags": [
+        "discontinued_replaced"
+      ],
+      "note": "xref Apex Industrial APX-HF-JIC08-90 -> RL150432; RL150432 -> RL120374 (RL150432 discontinued, replaced by RL120374)"
+    },
+    {
+      "line": 4,
+      "as_written": "APX-FL-HE10 Hyd. return element 10 micron cellulose",
+      "quantity": 6.0,
+      "unit": "EA",
+      "ridgeline_part_number": "RL194646",
+      "match_method": "description",
+      "confidence": 0.9,
+      "needs_review": false,
+      "flags": [],
+      "note": "APX-FL-HE10 not in cross-reference; matched on description; description 'Hyd. return element 10 micron cellulose' -> RL194646 (Hydraulic return filter element, 10 micron, cellulose, 9.5 in length); specs ['10'] all agree, coverage 1.00"
+    },
+    {
+      "line": 5,
+      "as_written": "APX-GL-A4-L Cut resistant glove A4, Large",
+      "quantity": 12.0,
+      "unit": "PR",
+      "ridgeline_part_number": "RL131850",
+      "match_method": "cross_reference",
+      "confidence": 0.95,
+      "needs_review": false,
+      "flags": [],
+      "note": "xref Apex Industrial APX-GL-A4-L -> RL131850"
+    },
+    {
+      "line": 6,
+      "as_written": "APX-BV-SS100 1\" ball valve, 316 SS, full port",
+      "quantity": 3.0,
+      "unit": "EA",
+      "ridgeline_part_number": "RL185180",
+      "match_method": "cross_reference",
+      "confidence": 0.95,
+      "needs_review": false,
+      "flags": [],
+      "note": "xref Apex Industrial APX-BV-SS100 -> RL185180"
+    }
+  ],
+  "non_item_rows": [
+    "Clearwater Bottling Co.",
+    "2210 Industrial Pkwy, Springfield, MO 65803",
+    "REQUEST FOR QUOTATION RFQ #: CB-RFQ-2026-0418 Date: 10/06/2026 Reply by: 10/09/2026",
+    "To: Ridgeline Industrial Supply. Part numbers below are from our current supplier (Apex Industrial).",
+    "Equivalent items acceptable; please note any substitutions.",
+    "Ship to: Plant 1 receiving dock. Terms per contract. Buyer: Karen Ellis, kellis@clearwaterbottling.example"
+  ]
+}

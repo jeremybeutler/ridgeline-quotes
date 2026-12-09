@@ -1,0 +1,22 @@
+{
+  "rfq_id": "rfq_04_handwritten",
+  "customer_id": null,
+  "customer_name": null,
+  "lines": [
+    {
+      "line": 1,
+      "as_written": "[rfq_04_handwritten: not extracted]",
+      "quantity": null,
+      "unit": null,
+      "ridgeline_part_number": null,
+      "match_method": null,
+      "confidence": null,
+      "needs_review": true,
+      "flags": [
+        "stub"
+      ],
+      "note": "Photo of a handwritten list: not extracted in this release. No labeled handwriting to validate vision extraction against, so a specialist keys it in. Production: same Gemini call with the image, every line forced to review until measured."
+    }
+  ],
+  "non_item_rows": []
+}
