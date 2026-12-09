@@ -4,6 +4,8 @@ A pipeline that parses messy customer RFQs, matches each line item to a Ridgelin
 
 ## Repository
 
+https://github.com/jeremybeutler/ridgeline-quotes
+
 _TODO: describe the layout once the code is in place._
 
 - `.env.example`: environment variables to copy into `.env`
@@ -13,7 +15,7 @@ _TODO: describe the layout once the code is in place._
 
 _TODO: setup and run commands._
 
-1. Copy `.env.example` to `.env` and fill in `ANTHROPIC_API_KEY`.
+1. Copy `.env.example` to `.env` and fill in `GEMINI_API_KEY`.
 2. Place the data pack (`products.csv`, `cross_reference.csv`, `rfqs/`, `answer_key/`) where `DATA_DIR` points.
 
 ## Approach
