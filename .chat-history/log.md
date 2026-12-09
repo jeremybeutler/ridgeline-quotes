@@ -47,3 +47,9 @@
 - user_prompt: "Go ahead and implement image reading natively"
 - assistant_response_summary: "Replaced the rfq_04 stub with native Gemini vision: extract._route sends PNG/JPG/WebP bytes as an image part with IMAGE_INSTRUCTION (transcribe exactly, mark 'illegible:' issues); source_text is None for images so pipeline.build_line skips grounding and adds blocking flag handwritten_source (plus illegible when reported), forcing review on every photo line. Any API failure (quota/outage) no longer crashes the batch: photos fall back to the stub, other files to parse_failed. Added matcher synonyms (10ft -> 10 ft, brgs -> bearing, push-in -> push-to-connect). rfq_04 now yields C1004 with RL104165 x30, RL134671 x8, RL159429 2 BX, RL177128 x50 and the 'grease - the usual' line flagged needs_human_review. Keyed metrics unchanged (all 1.00). Hit the free-tier daily quota (20 requests) once during this work. Updated README Approach, stubs, Mermaid diagram and next steps; regenerated outputs, evaluation/results.json and dashboard."
 - files_affected: "ridgeline/extract.py, ridgeline/pipeline.py, ridgeline/match.py, outputs/rfq_04_handwritten.json, evaluation/results.json, dashboard/index.html, README.md, .chat-history/log.md"
+
+---
+- timestamp: "2026-12-09T23:08:00Z"
+- user_prompt: "Go ahead and push to the repo"
+- assistant_response_summary: "Final push: committed the remaining log entry, pushed main to origin, ran check_submission.py (format checks and zip)."
+- files_affected: ".chat-history/log.md"
