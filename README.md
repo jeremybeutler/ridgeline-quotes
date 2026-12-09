@@ -10,6 +10,7 @@ https://github.com/jeremybeutler/ridgeline-quotes
 - `ridgeline/match.py`: deterministic matching cascade and confidence (no LLM)
 - `ridgeline/pipeline.py`: units, customer, flags, review decision, writes `outputs/<rfq>.json`
 - `ridgeline/schema.py`, `catalog.py`, `config.py`: schemas, reference-data loaders, settings
+- `dashboard.py`: builds `dashboard/index.html` (metrics, threshold sweep, every line with confidence, status, flags and evidence)
 - `evaluate.py`: the only code that reads `data/answer_key/`; writes `evaluation/results.json`
 - `outputs/`: one JSON per RFQ; `evaluation/results.json`: metrics
 - `.env.example`: environment variable names; `.chat-history/log.md`: AI usage log
@@ -24,6 +25,7 @@ cp .env.example .env            # then set GEMINI_API_KEY (GEMINI_MODEL defaults
 python -m ridgeline.pipeline    # all RFQs in data/rfqs -> outputs/
 python -m ridgeline.pipeline --fresh   # ignore the extraction cache in .cache/
 python evaluate.py              # scores rfq_01..03 -> evaluation/results.json
+python dashboard.py             # one-file HTML results view -> dashboard/index.html
 python check_submission.py
 ```
 

@@ -35,3 +35,9 @@
 - user_prompt: "Please proceed to creating a diagram of this workflow as required."
 - assistant_response_summary: "Validated the README Production Mermaid diagram renders (mermaid.ink, no syntax errors), then rewrote it top-down for readability: router -> Gemini extraction -> schema/grounding check -> deterministic matcher (fed by catalog/xref/customers) -> confidence and blocking-flag gate -> pre-filled draft or review queue -> specialist approval -> ERP pricing; corrections log feeds matcher improvements and monitoring; unknown formats, photos and parse failures route to review. Added a one-line lead-in stating only the specialist sends quotes and only the ERP prices."
 - files_affected: "README.md, .chat-history/log.md"
+
+---
+- timestamp: "2026-12-09T23:30:00Z"
+- user_prompt: "Can you create a simple dashboard to show these results? Also, how difficult would it be to get the handwritten image working with gemini too?"
+- assistant_response_summary: "Added dashboard.py: standard-library script that reads outputs/*.json and evaluation/results.json and writes a self-contained dashboard/index.html with metric tiles (extraction accuracy, match precision/recall, auto-accept precision with Wilson bound, review rate, flag recall), the threshold sweep with the current threshold highlighted, per-RFQ scores, and every line per RFQ with part number, method, confidence bar, Auto/Review badge, flags and evidence note. Documented it in README (layout and How to Run). The handwritten-image question was answered in project chat; no vision code added."
+- files_affected: "dashboard.py, dashboard/index.html, README.md, .chat-history/log.md"
