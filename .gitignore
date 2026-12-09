@@ -22,3 +22,7 @@ output/
 Thumbs.db
 
 # Note: .chat-history/ is intentionally tracked (AI log required at .chat-history/log.md)
+
+# Produced by check_submission.py
+ridgeline-quote-desk.zip
+check_report.json

@@ -1,0 +1,5 @@
+# Keep the data pack byte-for-byte (no line-ending conversion)
+data/** -text
+*.pdf binary
+*.png binary
+*.xlsx binary
