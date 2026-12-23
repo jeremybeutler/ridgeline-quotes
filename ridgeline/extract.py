@@ -12,10 +12,11 @@ from typing import List, Optional
 
 from pydantic import ValidationError
 
+from .catalog import norm_pn
 from .config import GEMINI_MODEL, ROOT
+from .schema import ExtractedRFQ
 
 CACHE_DIR = ROOT / ".cache" / "extractions"
-from .schema import ExtractedRFQ
 
 SYSTEM_PROMPT = """You extract line items from industrial-supply requests for quotation (RFQs).
 You extract; you do not match, price, translate or correct anything.
@@ -67,6 +68,7 @@ class ExtractionResult:
     status: str = "ok"           # ok | unsupported_format | parse_failed
     note: Optional[str] = None
     errors: List[str] = field(default_factory=list)
+    call_failed: bool = False    # Gemini was unreachable (no key, quota, outage): says nothing about the RFQ
 
 
 # ---------------------------------------------------------------- Gemini client
@@ -159,6 +161,30 @@ def is_grounded(as_written: str, source: str) -> bool:
     return bool(toks) and all(t in src for t in toks)
 
 
+_NUMBER = re.compile(r"(?<![a-z0-9./])\d[\d,]*(?:\.\d+)?(?!\d|/|-\d)")
+_NUMBER_WORDS = {w: i for i, w in enumerate(
+    "one two three four five six seven eight nine ten eleven twelve".split(), 1)} | {"dozen": 12}
+
+
+def quantity_in_source(quantity: float, source: str) -> bool:
+    """The quantity must be written somewhere in the source, as a number of its own ("x4", "10ea",
+    "1,000", "two"), not as part of a size or part number (the 42 in A42)."""
+    text = re.sub(r"\bx(?=\d)", " ", source.lower())             # x4 -> 4
+    found = {float(n.replace(",", "")) for n in _NUMBER.findall(text)}
+    found |= {float(_NUMBER_WORDS[w]) for w in re.findall(r"[a-z]+", text) if w in _NUMBER_WORDS}
+    return quantity in found
+
+
+def part_number_in_source(pn: str, source: str) -> bool:
+    return norm_pn(pn) in norm_pn(source)
+
+
+def digits_in_source(text: str, source: str) -> bool:
+    """Every number in a description the model wrote must be in the source: it is what we match on,
+    so a 6205 copied as 6204 would otherwise become a confident wrong part."""
+    return set(re.findall(r"\d+", text)) <= set(re.findall(r"\d+", source))
+
+
 # ---------------------------------------------------------------- entry point
 
 def extract(path: Path, use_cache: bool = True) -> ExtractionResult:
@@ -186,10 +212,10 @@ def extract(path: Path, use_cache: bool = True) -> ExtractionResult:
         except Exception as e:  # API down, quota, network: never crash the batch, hand it to a person
             reason = f"{type(e).__name__}: {str(e)[:120]}"
             if source is None:  # a photo we could not read: the RFQ falls back to the documented stub
-                return ExtractionResult(rfq_id, None, source, status="stub", errors=[reason],
+                return ExtractionResult(rfq_id, None, source, status="stub", errors=[reason], call_failed=True,
                                         note="Handwritten photo: Gemini vision call failed (" + reason.split(".")[0]
                                              + "), so a specialist keys it in. Rerun the pipeline to read it.")
-            return ExtractionResult(rfq_id, None, source, status="parse_failed", errors=[reason],
+            return ExtractionResult(rfq_id, None, source, status="parse_failed", errors=[reason], call_failed=True,
                                     note=f"Extraction call failed ({reason.split('.')[0]}); whole RFQ goes to review.")
     return ExtractionResult(rfq_id, None, source, status="parse_failed", errors=errors,
                             note="Extraction failed schema validation twice; whole RFQ goes to review.")

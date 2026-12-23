@@ -1,0 +1,295 @@
+{
+ "rfq_01_email": {
+  "customer_name_hint": null,
+  "sender_email": "lortega@mesafab.example",
+  "lines": [
+   {
+    "as_written": "20 ea 6204-2RS bearings",
+    "quantity": 20.0,
+    "unit_raw": "ea",
+    "description": "6204-2RS bearings"
+   },
+   {
+    "as_written": "10 A42 v-belts",
+    "quantity": 10.0,
+    "description": "A42 v-belts"
+   },
+   {
+    "as_written": "RL159429 x 3",
+    "quantity": 3.0,
+    "ridgeline_pn_written": "RL159429"
+   },
+   {
+    "as_written": "1/2-13 x 2\" grade 8 hex bolts, 2 boxes",
+    "quantity": 2.0,
+    "unit_raw": "boxes",
+    "description": "1/2-13 x 2\" grade 8 hex bolts"
+   },
+   {
+    "as_written": "Same grease cartridges as last order, 2 cases",
+    "quantity": 2.0,
+    "unit_raw": "cases",
+    "references_external_context": true,
+    "description": "Same grease cartridges as last order"
+   }
+  ],
+  "non_item_rows": [
+   "Hi team,",
+   "Can you quote the following for our Tempe shop? Need it by Friday if possible.",
+   "Thanks,",
+   "Luis Ortega",
+   "Purchasing, Mesa Fabrication",
+   "(480) 555-0142"
+  ]
+ },
+ "rfq_02_clearwater": {
+  "customer_name_hint": null,
+  "sender_email": "kellis@clearwaterbottling.example",
+  "lines": [
+   {
+    "as_written": "APX-BB-6206ZZ Ball bearing 6206 ZZ shielded",
+    "quantity": 12.0,
+    "unit_raw": "EA",
+    "competitor_pn": "APX-BB-6206ZZ",
+    "description": "Ball bearing 6206 ZZ shielded"
+   },
+   {
+    "as_written": "APX-VB-B55 V-belt B55",
+    "quantity": 4.0,
+    "unit_raw": "EA",
+    "competitor_pn": "APX-VB-B55",
+    "description": "V-belt B55"
+   },
+   {
+    "as_written": "APX-HF-JIC08-90 JIC -08 x 1/2 NPT 90 elbow",
+    "quantity": 25.0,
+    "unit_raw": "EA",
+    "competitor_pn": "APX-HF-JIC08-90",
+    "description": "JIC -08 x 1/2 NPT 90 elbow"
+   },
+   {
+    "as_written": "APX-FL-HE10 Hyd. return element 10 micron cellulose",
+    "quantity": 6.0,
+    "unit_raw": "EA",
+    "competitor_pn": "APX-FL-HE10",
+    "description": "Hyd. return element 10 micron cellulose"
+   },
+   {
+    "as_written": "APX-GL-A4-L Cut resistant glove A4, Large",
+    "quantity": 12.0,
+    "unit_raw": "PR",
+    "competitor_pn": "APX-GL-A4-L",
+    "description": "Cut resistant glove A4, Large"
+   },
+   {
+    "as_written": "APX-BV-SS100 1\" ball valve, 316 SS, full port",
+    "quantity": 3.0,
+    "unit_raw": "EA",
+    "competitor_pn": "APX-BV-SS100",
+    "description": "1\" ball valve, 316 SS, full port"
+   }
+  ],
+  "non_item_rows": [
+   "Clearwater Bottling Co.",
+   "2210 Industrial Pkwy, Springfield, MO 65803",
+   "REQUEST FOR QUOTATION RFQ #: CB-RFQ-2026-0418 Date: 10/06/2026 Reply by: 10/09/2026",
+   "To: Ridgeline Industrial Supply. Part numbers below are from our current supplier (Apex Industrial).",
+   "Equivalent items acceptable; please note any substitutions.",
+   "Ship to: Plant 1 receiving dock. Terms per contract. Buyer: Karen Ellis, kellis@clearwaterbottling.example"
+  ]
+ },
+ "rfq_03_tricounty": {
+  "customer_name_hint": "Tri-County Water District",
+  "sender_email": null,
+  "lines": [
+   {
+    "as_written": "NF-220418 3/4 brass ball valve FP",
+    "quantity": 15.0,
+    "unit_raw": "EA",
+    "competitor_pn": "NF-220418",
+    "description": "3/4 brass ball valve FP"
+   },
+   {
+    "as_written": "NF-220420 1\" brass ball valve FP",
+    "quantity": 10.0,
+    "unit_raw": "EA",
+    "competitor_pn": "NF-220420",
+    "description": "1\" brass ball valve FP"
+   },
+   {
+    "as_written": "same as above but 1/2\"",
+    "quantity": 10.0,
+    "unit_raw": "EA",
+    "description": "same as above but 1/2\"",
+    "refers_to_line": 2,
+    "resolved_description": "1/2\" brass ball valve FP"
+   },
+   {
+    "as_written": "NF-118203 2\" flange gasket 150#",
+    "quantity": 40.0,
+    "unit_raw": "EA",
+    "competitor_pn": "NF-118203",
+    "description": "2\" flange gasket 150#"
+   },
+   {
+    "as_written": "NF-118204 3\" flange gasket 150#",
+    "quantity": 40.0,
+    "unit_raw": "EA",
+    "competitor_pn": "NF-118204",
+    "description": "3\" flange gasket 150#"
+   },
+   {
+    "as_written": "NF-310077 AW46 hyd oil 5 gal",
+    "quantity": 6.0,
+    "unit_raw": "PAIL",
+    "competitor_pn": "NF-310077",
+    "description": "AW46 hyd oil 5 gal"
+   },
+   {
+    "as_written": "NF-505512 20x20x2 pleated filter MERV 8",
+    "quantity": 4.0,
+    "unit_raw": "CS",
+    "competitor_pn": "NF-505512",
+    "description": "20x20x2 pleated filter MERV 8"
+   },
+   {
+    "as_written": "NF-999120 Chlorine residual test kit",
+    "quantity": 2.0,
+    "unit_raw": "EA",
+    "competitor_pn": "NF-999120",
+    "description": "Chlorine residual test kit"
+   }
+  ],
+  "non_item_rows": [
+   "Tri-County Water District - Request for Quotation",
+   "Bid # TCWD-26-117 Responses due 10/20/2026 Contact: R. Haines, (217) 555-0190",
+   "Item # | Desc. | Qty | UOM | Notes",
+   "Deliver to Plant 2, 4100 County Rd 9. Dock closes 2pm."
+  ]
+ },
+ "rfq_04_handwritten": {
+  "customer_name_hint": "Kowalski Machine",
+  "sender_email": null,
+  "lines": [
+   {
+    "as_written": "6205 2RS brgs x 30",
+    "quantity": 30.0,
+    "description": "6205 2RS brgs"
+   },
+   {
+    "as_written": "A48 belts x 8",
+    "quantity": 8.0,
+    "description": "A48 belts"
+   },
+   {
+    "as_written": "#40 chain 10ft x 2 bx",
+    "quantity": 2.0,
+    "unit_raw": "bx",
+    "description": "#40 chain 10ft"
+   },
+   {
+    "as_written": "3/8 push-in elbows x 50",
+    "quantity": 50.0,
+    "description": "3/8 push-in elbows"
+   },
+   {
+    "as_written": "grease - the usual",
+    "quantity": null,
+    "references_external_context": true,
+    "description": "grease - the usual",
+    "issues": [
+     "Quantity missing"
+    ]
+   }
+  ],
+  "non_item_rows": [
+   "Ridgeline - pls quote",
+   "Kowalski Machine - Ed",
+   "thx! need by Thurs"
+  ]
+ },
+ "rfq_05_forwarded_chain": {
+  "customer_name_hint": null,
+  "sender_email": "npatel@lakeshorefoods.example",
+  "lines": [
+   {
+    "as_written": "3 HP TEFC motor, 1800 rpm, 3 phase - qty 2",
+    "quantity": 2.0,
+    "description": "5 HP TEFC motor, 1800 rpm, 3 phase",
+    "amended": true,
+    "amendment_note": "HP changed from 3 HP to 5 HP in Rick Dawson's reply"
+   },
+   {
+    "as_written": "2\" flange gaskets 150# - qty 20",
+    "quantity": 40.0,
+    "description": "2\" flange gaskets 150#",
+    "amended": true,
+    "amendment_note": "Quantity changed from 20 to 40 in Rick Dawson's reply"
+   },
+   {
+    "as_written": "food grade grease cartridges - 3 cases",
+    "quantity": 3.0,
+    "unit_raw": "cases",
+    "description": "food grade grease cartridges"
+   }
+  ],
+  "non_item_rows": [
+   "Please quote per Rick's changes below. Thanks - Nina",
+   "Nina - make the motor 5HP not 3, the 3 won't handle the new mixer. And bump the gaskets to 40, we're doing both lines.",
+   "Grease is fine as is.",
+   "Rick, before I send to Ridgeline, does this look right?"
+  ]
+ },
+ "rfq_06_messy": {
+  "customer_name_hint": null,
+  "sender_email": "dispatch@granitepeakmining.example",
+  "lines": [
+   {
+    "as_written": "bolts 3/8 x 1 1/2 gr5 - 300 (we usually get boxes)",
+    "quantity": 300.0,
+    "description": "bolts 3/8 x 1 1/2 gr5",
+    "issues": [
+     "Customer noted '(we usually get boxes)'; unit packaging not explicitly defined."
+    ]
+   },
+   {
+    "as_written": "nitrile gloves L - a few boxes",
+    "quantity": null,
+    "unit_raw": "boxes",
+    "description": "nitrile gloves L",
+    "issues": [
+     "Vague quantity: 'a few'"
+    ]
+   },
+   {
+    "as_written": "NF-778812 x 4 (whatever you have thats equivalent)",
+    "quantity": 4.0,
+    "competitor_pn": "NF-778812",
+    "references_external_context": true,
+    "description": "whatever you have thats equivalent"
+   },
+   {
+    "as_written": "6205 bearings sealed qty 24",
+    "quantity": 24.0,
+    "description": "6205 bearings sealed"
+   },
+   {
+    "as_written": "forklift tires 18x7-8 x4",
+    "quantity": 4.0,
+    "description": "forklift tires 18x7-8"
+   },
+   {
+    "as_written": "o-rings 214 buna",
+    "quantity": null,
+    "description": "o-rings 214 buna",
+    "issues": [
+     "Quantity missing"
+    ]
+   }
+  ],
+  "non_item_rows": [
+   "need asap for the crusher rebuild:",
+   "sent from my phone"
+  ]
+ }
+}

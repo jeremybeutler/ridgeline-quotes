@@ -132,17 +132,24 @@ def describe_match(query: str, unit_hint: Optional[str] = None) -> Match:
     if not survivors:
         return Match(flags=["not_carried"], evidence=[f"no catalog item agrees with every spec in '{query}'"])
     survivors.sort(key=lambda s: (s[1], s[0]), reverse=True)
-    score, coverage, best = survivors[0]
+    _, coverage, best = survivors[0]
 
     conf = min(0.92, 0.60 + 0.30 * coverage)
     if not q_spec:
         conf = min(conf, 0.75)                         # no numbers to pin it down: weaker evidence
+    if coverage < 1:
+        conf = min(conf, 0.75)                         # "1/2 brass check valve" is not a ball valve
     ev = [f"description '{query}' -> {best.part_number} ({best.description}); "
           f"specs {sorted(q_spec) or 'none'} all agree, coverage {coverage:.2f}"]
+    unmatched = sorted(q_content - token_set(best.description))
+    if unmatched:
+        ev.append(f"not in the catalog description: {', '.join(unmatched)}")
     flags = []
     if len(survivors) > 1:
-        s2, c2, second = survivors[1]
-        if c2 == coverage and abs(s2 - score) < 5:
+        # Equal coverage means the request fits both parts. The fuzzy score only orders them (it favours
+        # shorter descriptions: "#40 roller chain" ranks the connecting link first), so it cannot decide.
+        _, c2, second = survivors[1]
+        if c2 == coverage:
             flags.append("ambiguous_match")
             conf = min(conf, 0.60)
             ev.append(f"close alternative {second.part_number} ({second.description})")
@@ -160,13 +167,21 @@ def _resolve_active(pn: str, m: Match) -> str:
 
 
 def _corroborates(description: Optional[str], pn: str) -> Optional[bool]:
-    """Do the RFQ's spec tokens agree with the target's catalog description? None if nothing to compare."""
+    """Does the RFQ description agree with the target's catalog description? None if nothing to compare.
+    Numbers can confirm or contradict; a type word (brass, stainless, 2RS) can only contradict."""
     if not description:
         return None
-    q = spec_tokens(description)
-    if not q:
-        return None
-    return q <= token_set(catalog.products()[pn].description)
+    target = token_set(catalog.products()[pn].description)
+    q_spec = spec_tokens(description)
+    if not q_spec <= target or not _content(description) & _DISCRIMINATORS <= target:
+        return False
+    return True if q_spec else None
+
+
+def _item_text(description: Optional[str]) -> Optional[str]:
+    """The description without any RL number, or None if no real word is left ("RL159429 x 3")."""
+    text = RL_PN.sub(" ", description or "").strip()
+    return text if re.search(r"[a-z]{3,}", text, re.I) else None
 
 
 def match_line(ridgeline_pn: Optional[str], competitor_pn: Optional[str], description: Optional[str],
@@ -174,13 +189,30 @@ def match_line(ridgeline_pn: Optional[str], competitor_pn: Optional[str], descri
     cat = catalog.products()
 
     # 1. Ridgeline part number
-    rl = ridgeline_pn or (RL_PN.search(as_written).group(0) if RL_PN.search(as_written) else None)
-    if rl and rl.upper() in cat:
-        m = Match(method="ridgeline_part_number", confidence=0.98, evidence=[f"Ridgeline PN {rl.upper()} in catalog"])
-        m.part_number = _resolve_active(rl.upper(), m)
+    found = RL_PN.search(as_written)
+    rl = norm_pn(ridgeline_pn or (found.group(0) if found else ""))
+    if rl in cat:
+        m = Match(method="ridgeline_part_number", confidence=0.98, evidence=[f"Ridgeline PN {rl} in catalog"])
+        m.part_number = _resolve_active(rl, m)
         if "discontinued_replaced" in m.flags:
             m.confidence = 0.85
+        if _corroborates(_item_text(description), m.part_number) is False:
+            m.confidence = 0.50
+            m.flags.append("rl_pn_disagrees")
+            m.evidence.append(f"RFQ says '{description}' but {m.part_number} is '{cat[m.part_number].description}'")
         return m
+    if rl:      # a typo or a misread: the other evidence may still find the part, but a person confirms it
+        m = match_line_without_rl(competitor_pn, _item_text(description), unit_hint)
+        m.flags.insert(0, "rl_pn_unknown")
+        m.evidence.insert(0, f"Ridgeline PN {rl} is not in the catalog")
+        return m
+    return match_line_without_rl(competitor_pn, description, unit_hint)
+
+
+def match_line_without_rl(competitor_pn: Optional[str], description: Optional[str],
+                          unit_hint: Optional[str] = None) -> Match:
+    """Steps 2 and 3 of the cascade."""
+    cat = catalog.products()
 
     # 2. Cross-reference
     if competitor_pn:
@@ -206,7 +238,8 @@ def match_line(ridgeline_pn: Optional[str], competitor_pn: Optional[str], descri
             if agrees is False:
                 m.confidence = min(m.confidence, 0.50)
                 m.flags.append("xref_disagrees")
-                m.evidence.append(f"RFQ specs {sorted(spec_tokens(description))} not all in "
+                asked = spec_tokens(description) | (_content(description) & _DISCRIMINATORS)
+                m.evidence.append(f"RFQ specs {sorted(asked)} not all in "
                                   f"{m.part_number} '{cat[m.part_number].description}'")
             m.confidence = round(max(0.0, min(1.0, m.confidence)), 2)
             return m

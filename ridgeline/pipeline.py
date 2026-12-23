@@ -16,7 +16,8 @@ from rapidfuzz import fuzz
 
 from . import catalog
 from .config import CATALOG_UNITS, OUTPUT_DIR, REVIEW_THRESHOLD, RFQ_DIR
-from .extract import ExtractionResult, extract, is_grounded
+from .extract import (ExtractionResult, digits_in_source, extract, is_grounded, part_number_in_source,
+                      quantity_in_source)
 from .match import Match, match_line
 from .schema import ExtractedLine, OutputLine, OutputRFQ
 
@@ -25,6 +26,7 @@ BLOCKING_FLAGS = {
     "needs_human_review", "discontinued_replaced", "xref_conflict", "xref_disagrees", "not_carried",
     "xref_missing", "quantity_missing", "unit_unclear", "unit_conversion", "not_in_source",
     "parse_failed", "stub", "ambiguous_match", "unsupported_format", "handwritten_source",
+    "rl_pn_unknown", "rl_pn_disagrees", "quantity_not_in_source",
 }
 
 UNIT_MAP = {
@@ -37,6 +39,9 @@ UNIT_MAP = {
     "pr": "PR", "pair": "PR", "pairs": "PR",
     "ft": "FT", "feet": "FT", "foot": "FT",
 }
+
+
+PACK = re.compile(r"(box|pack|case) of (\d+)")
 
 
 def map_unit(raw: Optional[str]):
@@ -99,7 +104,7 @@ def build_line(n: int, ex: ExtractedLine, lines, source: Optional[str]) -> Outpu
         flags.append("unit_unclear")
         notes.append(f"unit '{ex.unit_raw}' not recognised")
     if unit is None and product is not None:
-        pack = re.search(r"(box|pack|case) of (\d+)", product.description.lower())
+        pack = PACK.search(product.description.lower())
         if pack and ex.quantity and ex.quantity >= int(pack.group(2)) and product.unit in ("BX", "PK", "CS"):
             unit = "EA"
             flags.append("unit_conversion")
@@ -108,8 +113,13 @@ def build_line(n: int, ex: ExtractedLine, lines, source: Optional[str]) -> Outpu
                          f"{n_packs:g} {product.unit}? A person confirms the conversion")
         else:
             unit = product.unit
+            if pack and ex.quantity:
+                flags.append("unit_unclear")           # "50 bolts": 50 pieces or 50 boxes of 100?
+                notes.append(f"no unit given and the catalog sells {product.unit} ({pack.group(0)}): "
+                             f"{ex.quantity:g} {product.unit} or {ex.quantity:g} pieces?")
     elif unit and product is not None and unit != product.unit:
-        notes.append(f"requested in {unit}, catalog sells {product.unit}")
+        flags.append("unit_conversion")                # the quantity is not in the unit we would quote
+        notes.append(f"requested in {unit}, catalog sells {product.unit}; a person converts the quantity")
     if ex.quantity is None:
         flags.append("quantity_missing")
     if ex.amended:
@@ -123,8 +133,18 @@ def build_line(n: int, ex: ExtractedLine, lines, source: Optional[str]) -> Outpu
         notes.append("read by Gemini from a handwritten photo; check quantity and item against the image")
         if any(i.lower().startswith("illegible") for i in ex.issues):
             flags.append("illegible")
-    elif not is_grounded(ex.as_written, source):
-        flags.append("not_in_source")
+    else:
+        invented = [] if is_grounded(ex.as_written, source) else ["line text"]
+        invented += [pn for pn in (ex.ridgeline_pn_written, ex.competitor_pn)
+                     if pn and not part_number_in_source(pn, source)]
+        if description and not digits_in_source(description, source):
+            invented.append(f"a number in '{description}'")
+        if invented:
+            flags.append("not_in_source")
+            notes.append(f"not found in the RFQ: {', '.join(invented)}")
+        if ex.quantity is not None and not quantity_in_source(ex.quantity, source):
+            flags.append("quantity_not_in_source")
+            notes.append(f"quantity {ex.quantity:g} is not written in the RFQ")
     notes += ex.issues
 
     confidence = m.confidence if m.part_number else 0.0
@@ -147,7 +167,10 @@ def stub_rfq(res: ExtractionResult, flag: str) -> OutputRFQ:
 
 
 def process(path: Path, use_cache: bool = True) -> OutputRFQ:
-    res = extract(path, use_cache=use_cache)
+    return to_output(extract(path, use_cache=use_cache))
+
+
+def to_output(res: ExtractionResult) -> OutputRFQ:
     if res.status in ("stub", "unsupported_format"):
         return stub_rfq(res, res.status)
     if res.status == "parse_failed":
@@ -166,14 +189,30 @@ def write(rfq: OutputRFQ, out_dir: Path = OUTPUT_DIR) -> Path:
     return path
 
 
+def has_real_output(rfq_id: str, out_dir: Path) -> bool:
+    """True if an earlier run already read this RFQ (its file is more than a placeholder)."""
+    try:
+        lines = json.loads((out_dir / f"{rfq_id}.json").read_text(encoding="utf-8"))["lines"]
+        return any(not set(l["flags"]) & {"stub", "parse_failed", "unsupported_format"} for l in lines)
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("files", nargs="*", type=Path, help="RFQ files (default: every file in data/rfqs)")
     ap.add_argument("--fresh", action="store_true", help="ignore the extraction cache")
     args = ap.parse_args(argv)
     files = args.files or sorted(p for p in RFQ_DIR.iterdir() if p.is_file())
+    failed = []
     with ThreadPoolExecutor(max_workers=6) as pool:
-        for rfq in pool.map(lambda p: process(p, use_cache=not args.fresh), files):
+        for res in pool.map(lambda p: extract(p, use_cache=not args.fresh), files):
+            if res.call_failed:
+                failed.append(res.rfq_id)
+                if has_real_output(res.rfq_id, OUTPUT_DIR):
+                    print(f"{res.rfq_id:<24} KEPT the earlier output: Gemini call failed ({res.errors[-1]})")
+                    continue
+            rfq = to_output(res)
             path = write(rfq)
             review = sum(l.needs_review for l in rfq.lines)
             print(f"{rfq.rfq_id:<24} customer={rfq.customer_id or '-':<6} lines={len(rfq.lines)} "
@@ -182,6 +221,10 @@ def main(argv=None):
                 print(f"   {l.line}. {l.as_written[:48]:<48} {str(l.ridgeline_part_number or '-'):<9} "
                       f"{str(l.match_method or '-'):<22} {l.confidence!s:<5} "
                       f"{'REVIEW' if l.needs_review else 'ok':<6} {','.join(l.flags)}")
+    if failed:
+        print(f"\nGemini call failed for {len(failed)} RFQ(s): {', '.join(failed)}. "
+              "Check GEMINI_API_KEY and quota, then rerun.", file=sys.stderr)
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

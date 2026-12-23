@@ -53,3 +53,9 @@
 - user_prompt: "Go ahead and push to the repo"
 - assistant_response_summary: "Final push: committed the remaining log entry, pushed main to origin, ran check_submission.py (format checks and zip)."
 - files_affected: ".chat-history/log.md"
+
+---
+- timestamp: "2026-12-23T20:21:50Z"
+- user_prompt: "Make a few improvements"
+- assistant_response_summary: "Closed cases where a wrong line skipped review. match.py: describe_match flags ambiguous_match whenever another part has equal coverage (was: only if fuzzy scores were within 5) and caps confidence at 0.75 when a requested word is missing from the part; RL numbers that contradict the description (rl_pn_disagrees) or are not in the catalog (rl_pn_unknown) go to review; cross-reference check now also compares type words such as brass vs stainless. pipeline.py: unit differing from the catalog unit flags unit_conversion, pack items with no unit flag unit_unclear. extract.py: quantity_in_source, part_number_in_source and digits_in_source ground the quantity, part numbers and description numbers. Pipeline keeps an earlier good output when the Gemini call fails and exits 1. Added 15 offline unittest tests, including a replay of all six RFQs from extractions rebuilt from outputs/. Outputs and metrics unchanged; no live Gemini call was made. Opened a pull request."
+- files_affected: "ridgeline/match.py, ridgeline/pipeline.py, ridgeline/extract.py, tests/__init__.py, tests/test_pipeline.py, tests/fixtures/extractions.json, README.md, .chat-history/log.md"
